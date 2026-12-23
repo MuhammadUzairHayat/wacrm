@@ -34,6 +34,23 @@ import { TeamCard } from '@/components/dashboard/team-card'
 const POLL_MS = 60_000
 const REALTIME_DEBOUNCE_MS = 2_000
 
+function getErrorDetails(error: unknown) {
+  if (typeof error !== 'object' || error === null) {
+    return { message: String(error) }
+  }
+
+  return {
+    name: error instanceof Error ? error.name : undefined,
+    message:
+      'message' in error && typeof error.message === 'string'
+        ? error.message
+        : 'No error message provided',
+    code: 'code' in error && typeof error.code === 'string' ? error.code : undefined,
+    details: 'details' in error && typeof error.details === 'string' ? error.details : undefined,
+    hint: 'hint' in error && typeof error.hint === 'string' ? error.hint : undefined,
+  }
+}
+
 export default function DashboardPage() {
   return (
     <Suspense fallback={null}>
@@ -68,7 +85,7 @@ function DashboardPageInner() {
       })
       .catch((err) => {
         if (request !== requestRef.current) return
-        console.error('[dashboard] overview failed:', err)
+        console.error('[dashboard] overview failed:', getErrorDetails(err))
         setFailed(true)
       })
   }, [])
